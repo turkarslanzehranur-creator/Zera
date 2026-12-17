@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nereye Gidelim? | Mekan Keşfet</title>
+
+<style>
+:root {
+  --pink: #d98e9e;
+  --dark: #493b3b;
+  --cream: #fffaf5;
+  --light: #f7e9e7;
+  --muted: #887b78;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+}
+header {
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+}
+.logo { font-size: 24px; font-weight: bold; color: var(--pink); }
+nav a {
+  color: var(--dark);
+  text-decoration: none;
+  margin-left: 22px;
+  font-size: 14px;
+}
+.hero {
+  text-align: center;
+  padding: 75px 20px 55px;
+  background: linear-gradient(135deg,#f9e7e7,#fff5ec);
+}
+.hero h1 { font-size: clamp(34px,6vw,55px); margin-bottom: 15px; }
+.hero h1 span { color: var(--pink); }
+.hero p { color: var(--muted); line-height: 1.7; }
+.container { max-width: 1100px; margin: auto; padding: 35px 20px; }
+
+.form-box {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 35px #0000000b;
+  margin-top: -20px;
+}
+.form-box h2 { margin-bottom: 25px; }
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 22px;
+}
+.field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #eadbd7;
+  border-radius: 10px;
+  background: white;
+  color: var(--dark);
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--pink); }
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: .2s;
+}
+button:hover { transform: translateY(-2px); }
+.primary { background: var(--pink); color: white; }
+.secondary { background: var(--light); color: var(--dark); }
+
+.search-btn { width: 100%; margin-top: 25px; font-size: 16px; }
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.section-title h2 { font-size: 25px; }
+
+.results { display: none; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 22px;
+}
+.card {
+  background: white;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px #0000000b;
+}
+.card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+.card-content { padding: 18px; }
+.card-content h3 { margin-bottom: 9px; }
+.card-content p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.price { color: #ad6878; font-weight: bold; }
+.card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+.favorite {
+  background: var(--light);
+  color: #b85d77;
+  padding: 10px 13px;
+}
+.detail-btn {
+  background: var(--pink);
+  color: white;
+  padding: 10px 13px;
+}
+.empty {
+  text-align: center;
+  padding: 40px 15px;
+  background: white;
+  border-radius: 15px;
+  line-height: 2;
+}
+.tag {
+  display: inline-block;
+  background: var(--light);
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin: 3px 3px 8px 0;
+}
+#favorites { margin-top: 55px; }
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 18px;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-box img { width: 100%; height: 230px; object-fit: cover; }
+.modal-text { padding: 22px; line-height: 1.8; }
+.close { float: right; background: var(--light); }
+
+footer {
+  text-align: center;
+  padding: 35px;
+  background: #f5e7e4;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 60px;
+}
+@media(max-width:750px) {
+  .questions { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  nav a { margin-left: 8px; font-size: 12px; }
+  .section-title { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♡ Nereye Gidelim?</div>
+  <nav>
+    <a href="#home">Ana Sayfa</a>
+    <a href="#discover">Mekan Bul</a>
+    <a href="#favorites">Favorilerim</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>Bugün <span>nereye</span> gidiyoruz?</h1>
+  <p>Sen nasıl bir gün geçirmek istiyorsan, biz sana
+  ona uygun mekanı bulalım.</p>
+  <p>♡ Bütçeni seç, tarzını belirle, keşfetmeye başla!</p>
+</section>
+
+<main class="container" id="discover">
+
+<section class="form-box">
+  <h2>✨ Sana uygun mekanı bulalım</h2>
+
+  <div class="questions">
+
+    <div class="field">
+      <label>📍 Hangi şehirde mekan arıyorsun?</label>
+      <select id="city">
+        <option value="">Şehir seç</option>
+        <option>İstanbul</option>
+        <option>Ankara</option>
+        <option>İzmir</option>
+        <option>Bursa</option>
+        <option>Antalya</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Semt veya ilçe</label>
+      <input id="district" placeholder="Örn. Kadıköy">
+    </div>
+
+    <div class="field">
+      <label>💰 Kişi başı bütçen ne kadar?</label>
+      <select id="budget">
+        <option value="">Bütçe seç</option>
+        <option value="300">0 - 300 TL</option>
+        <option value="500">300 - 500 TL</option>
+        <option value="1000">500 - 1.000 TL</option>
+        <option value="2000">1.000 - 2.000 TL</option>
+        <option value="5000">2.000 TL üzeri</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>👥 Kiminle buluşacaksın?</label>
+      <select id="company">
+        <option value="">Seçim yap</option>
+        <option>Sevgilimle / Date</option>
+        <option>Arkadaşlarımla</option>
+        <option>Ailemle</option>
+        <option>Tek başıma</option>
+        <option>İş buluşması</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>🌸 Nasıl bir ortam istiyorsun?</label>
+      <select id="vibe">
+        <option value="">Ortam seç</option>
+        <option>Şık ve estetik</option>
+        <option>Manzaralı</option>
+        <option>Sakin ve huzurlu</option>
+        <option>Lüks</option>
+        <option>Samimi ve salaş</option>
+        <option>Eğlenceli</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>⭐ Minimum mekan puanı</label>
+      <select id="rating">
+        <option value="0">Fark etmez</option>
+        <option value="3">3 yıldız ve üzeri</option>
+        <option value="4">4 yıldız ve üzeri</option>
+        <option value="4.5">4.5 yıldız ve üzeri</option>
+      </select>
+    </div>
+
+  </div>
+
+  <button class="primary search-btn" onclick="findPlaces()">
+    Bana Mekanları Bul ♡
+  </button>
+</section>
+
+<section class="results" id="results">
+  <div class="section-title" style="margin-top:50px">
+    <div>
+      <h2>Senin için seçtiklerimiz ✨</h2>
+      <p id="result-count" style="color:#887b78;margin-top:8px"></p>
+    </div>
+    <button class="secondary" onclick="surprise()">🎁 Bana Sürpriz Yap!</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="favorites">
+  <div class="section-title">
+    <h2>♡ Favori Mekanlarım</h2>
+  </div>
+  <div class="cards" id="favorite-cards"></div>
+</section>
+
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <h3>♡ Nereye Gidelim?</h3>
+  <p>Güzel anılar, güzel mekanlarda başlar.</p>
+  <p style="margin-top:12px">© 2026 Nereye Gidelim? | Kişisel Proje</p>
+</footer>
+
+<script>
+
+// ÖRNEK MEKAN VERİLERİ
+// Bunlar tasarım amaçlı örnek kayıtlardır.
+// Fiyat ve puanlar gerçek zamanlı değildir.
+
+const places = [
+{
+id:1, name:"Pembe Bahçe Cafe", city:"İstanbul", district:"Kadıköy",
+price:450, rating:4.6, vibe:"Şık ve estetik",
+company:["Sevgilimle / Date","Arkadaşlarımla"],
+description:"Estetik dekorasyonu ve samimi atmosferiyle güzel bir buluşma mekanı.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800",
+tags:["Şık","Kahve","Tatlı"]
+},
+{
+id:2, name:"Boğaz Manzara", city:"İstanbul", district:"Üsküdar",
+price:900, rating:4.8, vibe:"Manzaralı",
+company:["Sevgilimle / Date","Ailemle"],
+description:"Boğaz manzarası eşliğinde keyifli vakit geçirebileceğin bir mekan.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800",
+tags:["Manzara","Akşam yemeği"]
+},
+{
+id:3, name:"Coffee Story", city:"İstanbul", district:"Başakşehir",
+price:280, rating:4.3, vibe:"Samimi ve salaş",
+company:["Arkadaşlarımla","Tek başıma"],
+description:"Kahve içmek ve sohbet etmek için rahat bir ortam.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800",
+tags:["Kahve","Rahat"]
+},
+{
+id:4, name:"Garden House", city:"İstanbul", district:"Beşiktaş",
+price:750, rating:4.7, vibe:"Şık ve estetik",
+company:["Sevgilimle / Date","Arkadaşlarımla"],
+description:"Bitkilerle çevrili, modern ve şık bir atmosfer.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800",
+tags:["Bahçe","Şık"]
+},
+{
+id:5, name:"Sky Lounge", city:"İstanbul", district:"Şişli",
+price:1800, rating:4.9, vibe:"Lüks",
+company:["Sevgilimle / Date","İş buluşması"],
+description:"Özel günler ve şık buluşmalar için tasarlanmış bir ortam.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?w=800",
+tags:["Lüks","Özel gün"]
+},
+{
+id:6, name:"Sahil Kahvesi", city:"İstanbul", district:"Bakırköy",
+price:350, rating:4.4, vibe:"Sakin ve huzurlu",
+company:["Tek başıma","Arkadaşlarımla"],
+description:"Sakin atmosferiyle dinlenmek ve sohbet etmek için bir seçenek.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=800",
+tags:["Sakin","Kahve"]
+},
+{
+id:7, name:"Ankara Garden", city:"Ankara", district:"Çankaya",
+price:600, rating:4.6, vibe:"Şık ve estetik",
+company:["Sevgilimle / Date","Arkadaşlarımla"],
+description:"Modern dekorasyonu ve keyifli ortamıyla buluşmalar için.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800",
+tags:["Modern","Şık"]
+},
+{
+id:8, name:"Küçük Mola", city:"Ankara", district:"Kızılay",
+price:250, rating:4.2, vibe:"Samimi ve salaş",
+company:["Tek başıma","Arkadaşlarımla"],
+description:"Uygun bütçeli, samimi bir kahve molası.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800",
+tags:["Uygun fiyat","Kahve"]
+},
+{
+id:9, name:"İzmir Sahil", city:"İzmir", district:"Karşıyaka",
+price:700, rating:4.8, vibe:"Manzaralı",
+company:["Sevgilimle / Date","Ailemle"],
+description:"Deniz manzarası eşliğinde keyifli bir buluşma.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800",
+tags:["Deniz","Manzara"]
+},
+{
+id:10, name:"Lavanta Cafe", city:"İzmir", district:"Bornova",
+price:400, rating:4.5, vibe:"Şık ve estetik",
+company:["Arkadaşlarımla","Sevgilimle / Date"],
+description:"Fotoğraf çekmek ve keyifli vakit geçirmek için estetik bir ortam.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800",
+tags:["Estetik","Tatlı"]
+},
+{
+id:11, name:"Bursa Teras", city:"Bursa", district:"Nilüfer",
+price:850, rating:4.7, vibe:"Manzaralı",
+company:["Sevgilimle / Date","Ailemle"],
+description:"Manzarası ve ferah ortamıyla güzel bir akşam.",
+category:"Restoran",
+image:"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800",
+tags:["Teras","Manzara"]
+},
+{
+id:12, name:"Antalya Coffee", city:"Antalya", district:"Muratpaşa",
+price:350, rating:4.4, vibe:"Sakin ve huzurlu",
+company:["Tek başıma","Arkadaşlarımla"],
+description:"Kahve içip dinlenmek için huzurlu bir ortam.",
+category:"Kafe",
+image:"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800",
+tags:["Kahve","Huzur"]
+}
+];
+
+let currentResults = [];
+let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+function findPlaces() {
+  const city = document.getElementById("city").value;
+  const district = document.getElementById("district").value.trim().toLocaleLowerCase("tr");
+  const budget = Number(document.getElementById("budget").value);
+  const company = document.getElementById("company").value;
+  const vibe = document.getElementById("vibe").value;
+  const rating = Number(document.getElementById("rating").value);
+
+  if(!city || !budget || !company || !vibe) {
+    alert("Lütfen şehir, bütçe, buluşma türü ve ortam seçimini yap.");
+    return;
+  }
+
+  currentResults = places.filter(p =>
+    p.city === city &&
+    (!district || p.district.toLocaleLowerCase("tr").includes(district)) &&
+    p.price <= budget &&
+    p.company.includes(company) &&
+    p.vibe === vibe &&
+    p.rating >= rating
+  );
+
+  showResults();
+}
+
+function showResults() {
+  document.getElementById("results").style.display = "block";
+  document.getElementById("result-count").innerText =
+    currentResults.length + " uygun mekan bulundu.";
+
+  const cards = document.getElementById("cards");
+
+  if(currentResults.length === 0) {
+    cards.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <h3>♡ Bu kriterlerde mekan bulamadık.</h3>
+        <p>İlçeyi boş bırakarak veya bütçeni artırarak tekrar deneyebilirsin.</p>
+      </div>`;
+    return;
+  }
+
+  cards.innerHTML = currentResults.map(p => cardHTML(p)).join("");
+  document.getElementById("results").scrollIntoView({behavior:"smooth"});
+}
+
+function cardHTML(p) {
+  const saved = favorites.includes(p.id);
+  return `
+    <div class="card">
+      <img src="${p.image}" alt="${p.name}" loading="lazy"
+      onerror="this.src='https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800'">
+      <div class="card-content">
+        <span class="tag">${p.category}</span>
+        <span class="tag">${p.vibe}</span>
+        <h3>${p.name}</h3>
+        <p>📍 ${p.city} / ${p.district}</p>
+        <p>⭐ ${p.rating} / 5</p>
+        <p class="price">₺${p.price} / kişi (örnek fiyat)</p>
+        <div class="card-bottom">
+          <button class="favorite" onclick="toggleFavorite(${p.id})">
+            ${saved ? "♥️ Favoride" : "♡ Favorile"}
+          </button>
+          <button class="detail-btn" onclick="details(${p.id})">İncele →</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleFavorite(id) {
+  if(favorites.includes(id)) {
+    favorites = favorites.filter(x => x !== id);
+  } else {
+    favorites.push(id);
+  }
+  localStorage.setItem("favorites",JSON.stringify(favorites));
+  showFavorites();
+  showResults();
+}
+
+function showFavorites() {
+  const list = places.filter(p => favorites.includes(p.id));
+  const area = document.getElementById("favorite-cards");
+
+  area.innerHTML = list.length
+    ? list.map(p => cardHTML(p)).join("")
+    : `<div class="empty" style="grid-column:1/-1">
+        Henüz favori mekanın yok. ♡
+       </div>`;
+}
+
+function details(id) {
+  const p = places.find(x => x.id === id);
+  document.getElementById("modal-content").innerHTML = `
+    <img src="${p.image}" alt="${p.name}">
+    <div class="modal-text">
+      <button class="close" onclick="closeModal()">✕ Kapat</button>
+      <h2>${p.name}</h2>
+      <p>📍 ${p.city} / ${p.district}</p>
+      <p>⭐ ${p.rating} / 5</p>
+      <p>💰 Kişi başı yaklaşık: ₺${p.price}</p>
+      <p>☕ Kategori: ${p.category}</p>
+      <p>🌸 Atmosfer: ${p.vibe}</p>
+      <p>${p.description}</p>
+      <p>${p.tags.map(t=><span class="tag">${t}</span>).join("")}</p>
+      <button class="primary" onclick="toggleFavorite(${p.id});details(${p.id})">
+        ♡ Favorilerime ekle / çıkar
+      </button>
+    </div>`;
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+function surprise() {
+  if(!currentResults.length) {
+    alert("Önce mekan araması yapmalısın.");
+    return;
+  }
+  const random = currentResults[Math.floor(Math.random()*currentResults.length)];
+  details(random.id);
+}
+
+showFavorites();
+
+</script>
+</body>
+</html
